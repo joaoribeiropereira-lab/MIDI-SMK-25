@@ -15,6 +15,7 @@ label{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;bac
 input{width:100%}#st{margin:0 0 12px}.w{width:100%;margin-top:8px}
 </style>
 <h1>Timbres SMK-25</h1><p id="st">Toque em “Ligar som” para começar.</p>
+<p id="mon">Sinal do controlador: nenhum ainda.</p>
 <button id="go" class="w sel">Ligar som</button>
 <h2>Timbre</h2><div class="g" id="tones"></div>
 <h2>Bateria</h2><div class="g" id="pads"></div>
@@ -80,6 +81,7 @@ function sustain(x){sus=x;if(!x)[...V.keys()].forEach(n=>{if(!held.has(n))off(n)
 function setTarget(el,id){if(target)target.el.classList.remove("learn");target={el,id};el.classList.add("learn");$("st").textContent="Agora gire o knob ou bata no pad que você quer usar."}
 function learned(){save();target.el.classList.remove("learn");target=null;$("st").textContent="Salvo! Escolha outro ou toque em “Concluir”."}
 function msg(e){
+ $("mon").textContent="Sinal do controlador: "+Array.from(e.data).join(" ");
  const [s,a,b=0]=e.data,type=s&240,ch=s&15,key=ch+":"+a,isOn=type==144&&b>0,isOff=type==128||(type==144&&!b);
  if(target){
   if(type==176&&typeof target.id=="string"){map.cc[key]=target.id;learned();return}
@@ -98,8 +100,9 @@ function msg(e){
 async function midi(){
  if(!navigator.requestMIDIAccess){$("st").textContent="Este navegador não lê MIDI. No iPhone ou iPad, abra o link no MIDIWeb Browser.";return}
  try{const m=await navigator.requestMIDIAccess();
-  const bind=()=>{const l=[...m.inputs.values()];l.forEach(i=>i.onmidimessage=msg);$("st").textContent=l.length?"Conectado: "+l.map(i=>i.name).join(", "):"Nenhum controlador encontrado. Conecte o SMK-25."};
-  m.onstatechange=bind;bind();
+  let last=null;
+  const bind=()=>{const l=[];m.inputs.forEach(i=>{i.onmidimessage=msg;l.push(i.name)});const t=l.length?"Entradas MIDI: "+l.join(", "):"Nenhuma entrada MIDI. Conecte o SMK-25.";if(t!==last&&!learning){$("st").textContent=t;last=t}};
+  m.onstatechange=bind;bind();setInterval(bind,2000);
  }catch(e){$("st").textContent="O acesso ao MIDI foi bloqueado. Permita o acesso e recarregue a página."}
 }
 function panic(){sus=false;[...V.keys()].forEach(n=>off(n,true))}
