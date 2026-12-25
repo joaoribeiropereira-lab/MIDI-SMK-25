@@ -39,7 +39,7 @@ input{grid-column:1/-1;grid-row:2;width:100%;height:36px;margin:0;accent-color:v
 </div><div class="col">
 <section><h2>LOOP</h2><div class="g"><button id="rec">● REC</button><button id="play">▶ PLAY</button><button id="stop">■ STOP</button></div><p id="loopst">Loop vazio.</p></section>
 <section><h2>CONTROLES DE SOM</h2><div class="kg" id="knobs"></div></section>
-<section><h2>CONFIGURAÇÃO MIDI</h2><p id="st">Toque em “Ligar áudio” para começar.</p><p id="mon">Sinal do controlador: nenhum ainda.</p><button id="lb">Aprender MIDI</button></section>
+<section><h2>CONFIGURAÇÃO MIDI</h2><p id="st">Toque em “Ligar áudio” para começar.</p><p id="mon">Sinal do controlador: nenhum ainda.</p><select id="midisel" aria-label="Entrada MIDI"><option value="">Todas as entradas MIDI</option></select><button id="rc" style="width:100%;margin-top:8px">Reconectar controlador</button><button id="lb">Aprender MIDI</button></section>
 </div></main>
 <script>
 const $=i=>document.getElementById(i);
@@ -131,12 +131,23 @@ function msg(e){
   if(id){P[id]=b/127;$("r_"+id).value=P[id];apply()}
  }else if(type==224){bend=(((b<<7)+a)-8192)/8192*200;V.forEach(p=>p.forEach(v=>v.os.forEach(o=>o.detune.value=bend)))}
 }
+let midiTimer,midiRun=0,pref="";try{pref=localStorage.smkin||""}catch(e){}
 async function midi(){
+ const run=++midiRun;clearInterval(midiTimer);
  if(!navigator.requestMIDIAccess){$("st").textContent="Este navegador não lê MIDI. No iPhone ou iPad, abra o link no MIDIWeb Browser.";return}
- try{const m=await navigator.requestMIDIAccess();
+ try{const m=await navigator.requestMIDIAccess();if(run!==midiRun)return;
   let last=null;
-  const bind=()=>{const l=[];m.inputs.forEach(i=>{i.onmidimessage=msg;l.push(i.name)});document.body.dataset.midi=l.join(", ");const t=l.length?"Entradas MIDI: "+l.join(", "):"Nenhuma entrada MIDI. Conecte o SMK-25.";if(t!==last&&!learning){$("st").textContent=t;last=t}};
-  m.onstatechange=bind;bind();setInterval(bind,2000);
+  let names=null;
+  const bind=()=>{
+   if(run!==midiRun)return;const ins=[];m.inputs.forEach(i=>ins.push(i));const l=ins.map(i=>i.name);
+   const use=l.includes(pref)?pref:"";
+   ins.forEach(i=>{i.onmidimessage=!use||i.name===use?msg:null});
+   document.body.dataset.midi=use||l.join(", ");
+   if(l.join()!==names){names=l.join();const sel=$("midisel");sel.length=1;l.forEach(n=>sel.add(new Option(n,n)));sel.value=use;
+    if(!learning)$("st").textContent=l.length?"Entradas MIDI: "+l.join(", "):"Nenhuma entrada MIDI. Ligue o SMK-25 e toque em Reconectar."}
+  };
+  m.onstatechange=bind;bind();midiTimer=setInterval(bind,2000);
+  $("midisel").onchange=()=>{pref=$("midisel").value;try{localStorage.smkin=pref}catch(e){}held.clear();panic();bind()};
  }catch(e){$("st").textContent="O acesso ao MIDI foi bloqueado. Permita o acesso e recarregue a página."}
 }
 function panic(){sus=false;[...V.keys()].forEach(n=>off(n,true))}
@@ -175,6 +186,8 @@ for(const name in TONES){const b=document.createElement("button");b.textContent=
 DRUMS.forEach((d,i)=>{const b=document.createElement("button");b.textContent=d;b.onpointerdown=()=>{start();if(learning)return setTarget(b,i);drum(i);record(["d",i,.8])};$("pads").append(b)});
 KNOBS.forEach(([id,name,v])=>{const l=document.createElement("label");l.innerHTML=`<span>${name}</span><input id="r_${id}" type="range" min="0" max="1" step="0.01" value="${v}">`;const r=l.lastChild;r.oninput=()=>{P[id]=+r.value;apply()};l.onpointerdown=()=>{if(learning)setTarget(l,id)};$("knobs").append(l)});
 $("go").onclick=()=>{if(ac&&ac.state=="running"){doStop();panic();muted=true;ac.suspend()}else{muted=false;start();panic()}};
+$("rc").onclick=()=>{const novo=!ac;muted=false;start();panic();$("st").textContent="Reconectando…";if(!novo)midi()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ac){if(!muted)ac.resume();panic();midi()}});
 $("lb").onclick=()=>{start();learning=!learning;$("lb").textContent=learning?"Concluir":"Aprender MIDI";$("lb").classList.toggle("sel",learning);if(target){target.el.classList.remove("learn");target=null}if(learning)$("st").textContent="Toque em um controle ou peça da bateria na tela."};
 let ev=[],len=0,recording=false,playing=false,t0=0,cycle=0,timers=[];
 const say=t=>$("loopst").textContent=t;
