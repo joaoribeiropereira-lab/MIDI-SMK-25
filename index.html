@@ -1,30 +1,46 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Timbres SMK-25</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f17">
 <style>
-:root{--bg:#e9ecef;--fg:#17202a;--card:#fff;--on:#1f5fbf;--pad:#f2a900;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#151b23;--fg:#eef2f6;--card:#242d38;--on:#4c8df0;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 32px;max-width:640px;margin:auto;touch-action:manipulation}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 8px}
-button{font:inherit;color:var(--fg);background:var(--card);border:2px solid transparent;border-radius:10px;padding:12px 6px;user-select:none;-webkit-user-select:none}
+:root{color-scheme:dark;--bg:#0b0f17;--card:#141a26;--key:#1d2535;--line:#2a3448;--fg:#eef3fb;--mut:#8d9ab3;--ac:#35d6ff;--ac2:#8b6cff;--red:#ff3b55}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px -apple-system,system-ui,sans-serif;overflow-x:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:0 max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:max(10px,env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;letter-spacing:.14em;margin:0 auto 0 0}h2{font-size:12px;letter-spacing:.16em;color:var(--mut);margin:0 0 10px}
+.led{font-size:13px;color:var(--mut);background:var(--card);border-radius:20px;padding:8px 12px}.led:before{content:"●";color:#5a6478;margin-right:6px}.led.ok{color:var(--fg)}.led.ok:before{color:#3ee68a}
+button,select{font:inherit;color:var(--fg);background:var(--key);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;transition:transform .08s,box-shadow .15s,background .15s}
+button:active{transform:scale(.96)}select{width:100%}
+#panic{background:linear-gradient(var(--red) 0 0) 0/0 100% no-repeat,#3a1520;border-color:var(--red);font-weight:700}#panic.hold{background-size:100% 100%;transition:background-size .6s linear}
+main{display:grid;gap:12px;padding-top:12px;align-items:start}.col{display:grid;gap:12px;min-width:0}
+@media(min-width:900px){main{grid-template-columns:1.15fr 1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+p{margin:8px 0 0;font-size:13px;color:var(--mut)}p:empty{display:none}
 .g{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
-#pads{grid-template-columns:repeat(4,1fr)}#pads button{aspect-ratio:1;border-bottom:6px solid var(--pad);font-size:14px}
-button.sel{background:var(--on);color:#fff}button.hit,.learn{border-color:var(--pad)!important;outline:3px solid var(--pad)}
-label{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;background:var(--card);border:2px solid transparent;border-radius:10px;padding:8px;margin-bottom:6px}
-input{width:100%}select{width:100%;font:inherit;padding:12px;border-radius:10px;background:var(--card);color:var(--fg)}#st{margin:0 0 12px}.w{width:100%;margin-top:8px}
+#tones button{height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600}
+#tones svg{width:40px;height:24px;fill:none;stroke:var(--mut);stroke-width:2}
+#tones .sel{background:linear-gradient(140deg,#14435c,#2b2262);border-color:var(--ac);box-shadow:0 0 18px #35d6ff44}#tones .sel svg{stroke:var(--ac)}
+#bank{margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.two>div{min-width:0}.name{min-height:48px;border:1px solid var(--ac);border-radius:12px;padding:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-transform:capitalize}.two small{display:block;color:var(--mut);margin-bottom:4px}
+#mixbox.off{opacity:.4}
+#pads{grid-template-columns:repeat(4,1fr)}#pads button{aspect-ratio:1;font-size:14px;font-weight:600;touch-action:none;border:2px solid var(--c);background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--c) 40%,transparent),var(--key) 70%)}
+#pads button.hit{background:var(--c);color:#000;box-shadow:0 0 22px var(--c);transition:none}
+#pads :nth-child(1){--c:#ff6b81}#pads :nth-child(2){--c:#ffb347}#pads :nth-child(3),#pads :nth-child(4){--c:#35d6ff}#pads :nth-child(5){--c:#8b6cff}#pads :nth-child(6),#pads :nth-child(7){--c:#3ee6a8}#pads :nth-child(8){--c:#f5e663}
+.kg{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+label{display:grid;grid-template-columns:1fr auto;gap:4px;background:var(--key);border:2px solid transparent;border-radius:12px;padding:10px 12px;font-size:14px}
+input{grid-column:1/-1;grid-row:2;width:100%;height:36px;margin:0;accent-color:var(--ac)}output{color:var(--ac);font-variant-numeric:tabular-nums}
+#rec{color:#ff8494}body[data-rec] #rec{background:var(--red);color:#fff;animation:p 1s infinite}body[data-play] #play{background:#146b46;border-color:#3ee68a}@keyframes p{50%{box-shadow:0 0 20px var(--red)}}
+.learn,button.learn{outline:3px solid #f5b642;border-color:#f5b642!important}#lb{width:100%;margin-top:10px}#lb.sel{background:#f5b642;color:#000}
 </style>
-<h1>Timbres SMK-25</h1><p id="st">Toque em “Ligar som” para começar.</p>
-<p id="mon">Sinal do controlador: nenhum ainda.</p>
-<button id="go" class="w sel">Ligar som</button>
-<h2>Timbre</h2><div class="g" id="tones"></div>
-<h2>Mais timbres</h2><select id="bank"><option value="">Escolha um instrumento</option></select><p id="info">Banco FluidR3 GM (CC BY 3.0), via gleitz/midi-js-soundfonts.</p>
-<h2>Timbre B (para misturar)</h2><select id="bankb"><option value="">Nenhum</option></select><p id="infob"></p>
-<h2>Loop</h2><div class="g"><button id="rec">● Rec</button><button id="play">▶ Play</button><button id="stop">■ Stop</button></div><p id="loopst">Loop vazio.</p>
-<h2>Bateria</h2><div class="g" id="pads"></div>
-<h2>Controles</h2><div id="knobs"></div>
-<button id="lb" class="w">Aprender MIDI</button>
-<button id="panic" class="w">Parar todo o som</button>
+<header><h1>TIMBRES SMK-25</h1><span class="led" id="lm">MIDI</span><span class="led" id="la">Áudio</span><button id="go">Ligar áudio</button><button id="panic">Segure: parar som</button></header>
+<main><div class="col">
+<section><h2>INSTRUMENTOS</h2><div class="g" id="tones"></div><select id="bank"><option value="">Mais instrumentos (FluidR3 GM)</option></select><p id="info"></p><p>Banco FluidR3 GM (CC BY 3.0), via gleitz/midi-js-soundfonts.</p></section>
+<section><h2>CAMADAS</h2><div class="two"><div><small>Timbre A (principal)</small><div class="name" id="na"></div></div><div><small>Timbre B (complementar)</small><select id="bankb"><option value="">Desativado</option></select></div></div><div id="mixbox"></div><p id="infob"></p></section>
+<section><h2>BATERIA</h2><div class="g" id="pads"></div></section>
+</div><div class="col">
+<section><h2>LOOP</h2><div class="g"><button id="rec">● REC</button><button id="play">▶ PLAY</button><button id="stop">■ STOP</button></div><p id="loopst">Loop vazio.</p></section>
+<section><h2>CONTROLES DE SOM</h2><div class="kg" id="knobs"></div></section>
+<section><h2>CONFIGURAÇÃO MIDI</h2><p id="st">Toque em “Ligar áudio” para começar.</p><p id="mon">Sinal do controlador: nenhum ainda.</p><button id="lb">Aprender MIDI</button></section>
+</div></main>
 <script>
 const $=i=>document.getElementById(i);
 const TONES={"Piano elétrico":{o:["sine","sine"],r:[1,2],g:[1,.3],d:1.8,s:0},
@@ -39,10 +55,10 @@ const P={};KNOBS.forEach(k=>P[k[0]]=k[2]);
 let map={cc:{},pad:{}};try{map=JSON.parse(localStorage.smk)||map}catch(e){}
 const save=()=>{try{localStorage.smk=JSON.stringify(map)}catch(e){}};
 let layerB=null,wantB="",ga,gb,ac,out,filt,rv,dl,lfo,lg,noise,tone="Piano elétrico",sus=false,bend=0,learning=false,target=null;
-const V=new Map(),held=new Set();
+const V=new Map(),held=new Set();let muted=false;
 
 function start(){
- if(ac){ac.resume();return}
+ if(ac){if(!muted)ac.resume();return}
  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
  ac=new (window.AudioContext||webkitAudioContext)();
  const comp=ac.createDynamicsCompressor();comp.connect(ac.destination);
@@ -73,7 +89,7 @@ function voice(n,v,T,set,dest){
  return {env,os,rel};
 }
 function on(n,v,k=n){
- if(!ac)return;off(k,true);held.add(k);
+ if(!ac||muted)return;off(k,true);held.add(k);
  const parts=[voice(n,v,TONES[tone],sample,ga),layerB&&voice(n,v,layerB.T,layerB.set,gb)].filter(Boolean);
  V.set(k,parts);
 }
@@ -86,7 +102,7 @@ function off(n,force){
 }
 function drum(i,v=.8){
  const b=$("pads").children[i];b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),100);
- if(!ac)return;const t=ac.currentTime,g=ac.createGain();g.connect(out);
+ if(!ac||muted)return;const t=ac.currentTime,g=ac.createGain();g.connect(out);
  const end=(len,lvl)=>{g.gain.setValueAtTime(lvl*v,t);g.gain.exponentialRampToValueAtTime(.001,t+len)};
  if(i==0||i==5||i==6){const o=ac.createOscillator(),f=[150,0,0,0,0,130,220][i];o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(i?f*.6:45,t+.2);end(.35,1);o.connect(g);o.start(t);o.stop(t+.4);return}
  const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=noise;
@@ -119,7 +135,7 @@ async function midi(){
  if(!navigator.requestMIDIAccess){$("st").textContent="Este navegador não lê MIDI. No iPhone ou iPad, abra o link no MIDIWeb Browser.";return}
  try{const m=await navigator.requestMIDIAccess();
   let last=null;
-  const bind=()=>{const l=[];m.inputs.forEach(i=>{i.onmidimessage=msg;l.push(i.name)});const t=l.length?"Entradas MIDI: "+l.join(", "):"Nenhuma entrada MIDI. Conecte o SMK-25.";if(t!==last&&!learning){$("st").textContent=t;last=t}};
+  const bind=()=>{const l=[];m.inputs.forEach(i=>{i.onmidimessage=msg;l.push(i.name)});document.body.dataset.midi=l.join(", ");const t=l.length?"Entradas MIDI: "+l.join(", "):"Nenhuma entrada MIDI. Conecte o SMK-25.";if(t!==last&&!learning){$("st").textContent=t;last=t}};
   m.onstatechange=bind;bind();setInterval(bind,2000);
  }catch(e){$("st").textContent="O acesso ao MIDI foi bloqueado. Permita o acesso e recarregue a página."}
 }
@@ -158,7 +174,7 @@ $("bank").onchange=e=>load(e.target.value);
 for(const name in TONES){const b=document.createElement("button");b.textContent=name;if(name==tone)b.className="sel";b.onclick=()=>{tone=name;sample=null;wanted="";$("bank").value="";[...$("tones").children].forEach(x=>x.classList.toggle("sel",x==b))};$("tones").append(b)}
 DRUMS.forEach((d,i)=>{const b=document.createElement("button");b.textContent=d;b.onpointerdown=()=>{start();if(learning)return setTarget(b,i);drum(i);record(["d",i,.8])};$("pads").append(b)});
 KNOBS.forEach(([id,name,v])=>{const l=document.createElement("label");l.innerHTML=`<span>${name}</span><input id="r_${id}" type="range" min="0" max="1" step="0.01" value="${v}">`;const r=l.lastChild;r.oninput=()=>{P[id]=+r.value;apply()};l.onpointerdown=()=>{if(learning)setTarget(l,id)};$("knobs").append(l)});
-$("go").onclick=()=>{start();$("go").hidden=true};
+$("go").onclick=()=>{if(ac&&ac.state=="running"){doStop();panic();muted=true;ac.suspend()}else{muted=false;start();panic()}};
 $("lb").onclick=()=>{start();learning=!learning;$("lb").textContent=learning?"Concluir":"Aprender MIDI";$("lb").classList.toggle("sel",learning);if(target){target.el.classList.remove("learn");target=null}if(learning)$("st").textContent="Toque em um controle ou peça da bateria na tela."};
 let ev=[],len=0,recording=false,playing=false,t0=0,cycle=0,timers=[];
 const say=t=>$("loopst").textContent=t;
@@ -188,5 +204,19 @@ function doStop(){
  recording=playing=false;quiet();say(len?"Loop parado. Play toca de novo.":"Loop vazio.");
 }
 $("rec").onclick=doRec;$("play").onclick=doPlay;$("stop").onclick=doStop;
-$("panic").onclick=()=>{doStop();panic()};
+let pt;$("panic").onpointerdown=()=>{$("panic").classList.add("hold");pt=setTimeout(()=>{doStop();panic()},600)};
+["pointerup","pointerleave","pointercancel"].forEach(x=>$("panic").addEventListener(x,()=>{clearTimeout(pt);$("panic").classList.remove("hold")}));
+</script><script>
+["M2 12h6q4-18 8 0t8 0h14","M2 6h8v12h8V6h8v12h12","M2 16q9-12 18-8t18 6","M2 12q9 20 18 0t18 0","M2 18L14 6v12L26 6v12l12-12","M8 18q2-18 12-14t12 14zM17 22h6"].forEach((d,i)=>$("tones").children[i].insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 40 24"><path d="${d}"/></svg>`));
+KNOBS.forEach(([id])=>$("r_"+id).before(document.createElement("output")));
+$("mixbox").append($("r_mix").parentNode);
+setInterval(()=>{
+ const d=document.body.dataset,run=!!ac&&ac.state=="running";
+ KNOBS.forEach(([id])=>{const r=$("r_"+id),v=Math.round(r.value*100);r.previousSibling.textContent=id=="mix"?`A ${100-v} · B ${v}`:v+"%"});
+ $("lm").classList.toggle("ok",!!d.midi);$("lm").textContent=d.midi?"MIDI conectado":"MIDI desconectado";
+ $("la").classList.toggle("ok",run);$("la").textContent=run?"Áudio ativo":"Áudio desligado";$("go").textContent=run?"Desligar áudio":"Ligar áudio";
+ $("na").textContent=sample?$("bank").value.replace(/_/g," "):tone;
+ $("mixbox").classList.toggle("off",!layerB);
+ recording?d.rec=1:delete d.rec;playing?d.play=1:delete d.play;
+},150);
 </script></html>
