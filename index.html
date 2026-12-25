@@ -20,6 +20,7 @@ input{width:100%}select{width:100%;font:inherit;padding:12px;border-radius:10px;
 <h2>Timbre</h2><div class="g" id="tones"></div>
 <h2>Mais timbres</h2><select id="bank"><option value="">Escolha um instrumento</option></select><p id="info">Banco FluidR3 GM (CC BY 3.0), via gleitz/midi-js-soundfonts.</p>
 <h2>Timbre B (para misturar)</h2><select id="bankb"><option value="">Nenhum</option></select><p id="infob"></p>
+<h2>Loop</h2><div class="g"><button id="rec">● Rec</button><button id="play">▶ Play</button><button id="stop">■ Stop</button></div><p id="loopst">Loop vazio.</p>
 <h2>Bateria</h2><div class="g" id="pads"></div>
 <h2>Controles</h2><div id="knobs"></div>
 <button id="lb" class="w">Aprender MIDI</button>
@@ -71,10 +72,10 @@ function voice(n,v,T,set,dest){
  }
  return {env,os,rel};
 }
-function on(n,v){
- if(!ac)return;off(n,true);held.add(n);
+function on(n,v,k=n){
+ if(!ac)return;off(k,true);held.add(k);
  const parts=[voice(n,v,TONES[tone],sample,ga),layerB&&voice(n,v,layerB.T,layerB.set,gb)].filter(Boolean);
- V.set(n,parts);
+ V.set(k,parts);
 }
 function off(n,force){
  held.delete(n);const parts=V.get(n);if(!parts||(sus&&!force))return;V.delete(n);
@@ -97,14 +98,16 @@ function setTarget(el,id){if(target)target.el.classList.remove("learn");target={
 function learned(){save();target.el.classList.remove("learn");target=null;$("st").textContent="Salvo! Escolha outro ou toque em “Concluir”."}
 function msg(e){
  $("mon").textContent="Sinal do controlador: "+Array.from(e.data).join(" ");
+ const d=Array.from(e.data);
+ if(d[0]==240){if(d[1]==53&&d[2]==89&&d[5]){if(d[4]==95)doRec();else if(d[4]==94)doPlay();else if(d[4]==93)doStop()}return}
  const [s,a,b=0]=e.data,type=s&240,ch=s&15,key=ch+":"+a,isOn=type==144&&b>0,isOff=type==128||(type==144&&!b);
  if(target){
   if(type==176&&typeof target.id=="string"){map.cc[key]=target.id;learned();return}
   if(isOn&&typeof target.id=="number"){map.pad[key]=target.id;learned();return}
  }
  const pad=key in map.pad?map.pad[key]:ch==9?((a-36)%8+8)%8:null;
- if(isOn){pad!==null?drum(pad,b/127):on(a,b/127)}
- else if(isOff){if(pad===null)off(a)}
+ if(isOn){if(pad!==null){drum(pad,b/127);record(["d",pad,b/127])}else{on(a,b/127);record(["n",a,b/127])}}
+ else if(isOff){if(pad===null){off(a);record(["f",a])}}
  else if(type==176){
   if(a==64&&!map.cc[key])return sustain(b>63);
   if(a==120||a==123)return panic();
@@ -153,9 +156,37 @@ for(const k in TONES)$("bankb").add(new Option(k,"*"+k));
 $("bankb").onchange=e=>loadB(e.target.value);
 $("bank").onchange=e=>load(e.target.value);
 for(const name in TONES){const b=document.createElement("button");b.textContent=name;if(name==tone)b.className="sel";b.onclick=()=>{tone=name;sample=null;wanted="";$("bank").value="";[...$("tones").children].forEach(x=>x.classList.toggle("sel",x==b))};$("tones").append(b)}
-DRUMS.forEach((d,i)=>{const b=document.createElement("button");b.textContent=d;b.onpointerdown=()=>{start();learning?setTarget(b,i):drum(i)};$("pads").append(b)});
+DRUMS.forEach((d,i)=>{const b=document.createElement("button");b.textContent=d;b.onpointerdown=()=>{start();if(learning)return setTarget(b,i);drum(i);record(["d",i,.8])};$("pads").append(b)});
 KNOBS.forEach(([id,name,v])=>{const l=document.createElement("label");l.innerHTML=`<span>${name}</span><input id="r_${id}" type="range" min="0" max="1" step="0.01" value="${v}">`;const r=l.lastChild;r.oninput=()=>{P[id]=+r.value;apply()};l.onpointerdown=()=>{if(learning)setTarget(l,id)};$("knobs").append(l)});
 $("go").onclick=()=>{start();$("go").hidden=true};
 $("lb").onclick=()=>{start();learning=!learning;$("lb").textContent=learning?"Concluir":"Aprender MIDI";$("lb").classList.toggle("sel",learning);if(target){target.el.classList.remove("learn");target=null}if(learning)$("st").textContent="Toque em um controle ou peça da bateria na tela."};
-$("panic").onclick=panic;
+let ev=[],len=0,recording=false,playing=false,t0=0,cycle=0,timers=[];
+const say=t=>$("loopst").textContent=t;
+function record(e){
+ if(!recording)return;const now=performance.now();
+ if(playing)ev.push([(now-cycle)%len,...e]);
+ else{if(!ev.length){if(e[0]=="f")return;t0=now}ev.push([now-t0,...e])}
+}
+function quiet(){timers.forEach(clearTimeout);timers=[];[...V.keys()].forEach(k=>{if(typeof k=="string")off(k,true)})}
+function loop(){
+ quiet();cycle=performance.now();
+ ev.forEach(([t,type,n,v])=>timers.push(setTimeout(()=>{type=="d"?drum(n,v):type=="n"?on(n,v,"L"+n):off("L"+n)},t)));
+ timers.push(setTimeout(loop,len));
+}
+function doRec(){
+ start();if(recording){recording=false;if(playing)say("Tocando o loop.");else doPlay();return}
+ recording=true;if(!playing){ev=[];len=0;say("Gravando… toque e depois aperte Play.")}else say("Gravando por cima do loop…");
+}
+function doPlay(){
+ start();if(playing){recording=false;say("Tocando o loop.");return}
+ if(recording){recording=false;len=ev.length?Math.max(performance.now()-t0,200):0}
+ if(!len)return say("Loop vazio. Aperte Rec e toque algo.");
+ playing=true;say("Tocando o loop.");loop();
+}
+function doStop(){
+ if(recording&&!playing)len=ev.length?Math.max(performance.now()-t0,200):0;
+ recording=playing=false;quiet();say(len?"Loop parado. Play toca de novo.":"Loop vazio.");
+}
+$("rec").onclick=doRec;$("play").onclick=doPlay;$("stop").onclick=doStop;
+$("panic").onclick=()=>{doStop();panic()};
 </script></html>
